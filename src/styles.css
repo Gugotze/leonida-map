@@ -95,6 +95,9 @@ a { color: var(--gold); }
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 .fab span:first-child { font-size: 17px; }
+.fabs { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.fab[hidden] { display: none; }
+.fab-install { background: var(--coral); color: #2a0e07; }
 
 /* ---------- Stamp tabs ---------- */
 .stamps {

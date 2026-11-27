@@ -4,11 +4,17 @@ PWA com o mapa de Leonida e os segredos de GTA VI: missões secretas, easter egg
 
 **Acesse:** https://gugotze.github.io/leonida-map/
 
-## Instalar no iPhone
+## Instalar
 
-1. Abra o link no **Safari**.
+**iPhone**
+1. Abra o link no **Safari** (o Chrome do iPhone não instala).
 2. Toque em Compartilhar → **Adicionar à Tela de Início**.
-3. Abra uma vez com internet. Depois disso o mapa funciona offline (os vídeos precisam de internet).
+
+**Android**
+1. Abra o link no **Chrome**.
+2. Toque no botão **Instalar app** que aparece no mapa, ou no menu ⋮ → **Instalar app** / **Adicionar à tela inicial**.
+
+Nos dois, abra uma vez com internet. Depois disso o mapa funciona offline (os vídeos precisam de internet).
 
 Progresso ("feito") e pins pessoais ficam salvos só no aparelho. Não tem conta nem servidor.
 

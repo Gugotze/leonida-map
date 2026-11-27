@@ -495,7 +495,9 @@ $('open-about').addEventListener('click', () => openSheet('about', `
     <li>O reloginho no pin indica que tem horário específico.</li>
     <li>Toque e segure no mapa pra criar um pin seu.</li>
     <li>A grade (ex.: G7) é a mesma do mapa oficial impresso.</li>
-    <li>No iPhone: Safari → Compartilhar → <em>Adicionar à Tela de Início</em>. Depois da primeira abertura, o mapa funciona offline (os vídeos precisam de internet).</li>
+    <li><strong>Instalar no iPhone:</strong> no Safari, Compartilhar → <em>Adicionar à Tela de Início</em>.</li>
+    <li><strong>Instalar no Android:</strong> no Chrome, toque em <em>Instalar app</em> (botão no mapa) ou ⋮ → <em>Instalar app</em> / <em>Adicionar à tela inicial</em>.</li>
+    <li>Depois da primeira abertura, o mapa funciona offline (os vídeos precisam de internet).</li>
   </ul>
   <p class="meta">Seu progresso e seus pins ficam só neste aparelho. O jogo é novo: horários e códigos vêm de guias da comunidade e podem mudar.</p>
   <h3 class="mini-head">Créditos</h3>
@@ -510,6 +512,27 @@ $('sheet-body').addEventListener('click', e => {
   localStorage.removeItem('lm.found');
   toast('Progresso apagado');
   refresh();
+});
+
+/* ---------- Install (Android / Chrome) ---------- */
+interface InstallPromptEvent extends Event { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }
+let installEvt: InstallPromptEvent | null = null;
+const installBtn = $('install');
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installEvt = e as InstallPromptEvent;
+  installBtn.hidden = false;
+});
+installBtn.addEventListener('click', async () => {
+  if (!installEvt) return;
+  await installEvt.prompt();
+  const { outcome } = await installEvt.userChoice;
+  if (outcome === 'accepted') installBtn.hidden = true;
+  installEvt = null;
+});
+window.addEventListener('appinstalled', () => {
+  installBtn.hidden = true;
+  toast('App instalado na tela inicial');
 });
 
 /* ---------- Toast ---------- */
