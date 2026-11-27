@@ -43,7 +43,7 @@ export class PinLayer {
     return (d.found ? -1 : 0) + (PRIORITY[d.pin.s] ?? 0);
   }
 
-  private resize() {
+  resize() {
     const { x, y } = this.map.getSize();
     const dpr = window.devicePixelRatio || 1;
     this.canvas.width = x * dpr;

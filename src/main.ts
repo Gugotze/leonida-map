@@ -49,10 +49,19 @@ L.tileLayer('tiles/{z}/{y}/{x}.webp', {
 L.control.attribution({ position: 'bottomleft', prefix: false })
   .addAttribution('Mapa © Rockstar Games · Dados: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (CC BY 4.0)')
   .addTo(map);
-map.fitBounds(bounds.pad(-0.08));
-map.setMinZoom(Math.max(0.5, map.getBoundsZoom(bounds, false) - 0.25));
+function fitAll() {
+  map.fitBounds(bounds.pad(-0.08));
+  map.setMinZoom(Math.max(0.5, map.getBoundsZoom(bounds, false) - 0.25));
+}
+fitAll();
 
 const layer = new PinLayer(map);
+new ResizeObserver(() => {
+  const fresh = map.getSize().y < 50;
+  map.invalidateSize({ pan: false });
+  if (fresh && map.getSize().y >= 50) fitAll();
+  layer.resize();
+}).observe(map.getContainer());
 
 /* ---------- Data ---------- */
 let pins: Pin[] = [];
