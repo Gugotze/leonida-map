@@ -1,0 +1,29 @@
+{
+  "name": "leonida-map",
+  "version": "1.0.0",
+  "description": "Mapa interativo de Leonida (GTA VI) como PWA",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "data": "node scripts/build-data.ts",
+    "tiles": "node scripts/tile.mjs",
+    "fit": "node scripts/fit.mjs"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.2.10",
+    "@fontsource/dm-mono": "^5.2.7",
+    "@fontsource/shrikhand": "^5.2.8",
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.23",
+    "sharp": "^0.33.5",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vite-plugin-pwa": "^0.21.2"
+  },
+  "private": true
+}

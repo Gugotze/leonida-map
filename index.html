@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B2430" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Leonida" />
+    <meta name="description" content="Mapa de Leonida (GTA VI) com missões secretas, easter eggs, mistérios e eventos com horário, passo a passo e vídeos." />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <title>Leonida — Mapa de GTA VI</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="map" aria-label="Mapa de Leonida"></div>
+
+      <header class="topbar">
+        <h1 class="wordmark">Leonida</h1>
+        <button class="search-pill" id="open-search" type="button">
+          <span aria-hidden="true">⌕</span> Buscar segredo, missão, fantasma…
+        </button>
+        <button class="icon-btn" id="open-about" type="button" aria-label="Sobre e créditos">i</button>
+      </header>
+
+      <button class="clock-chip" id="clock" type="button" hidden></button>
+
+      <div class="fabs">
+        <button class="fab" id="open-layers" type="button" aria-label="Filtrar categorias">
+          <span aria-hidden="true">☰</span><span class="fab-label">Filtros</span>
+        </button>
+      </div>
+
+      <nav class="stamps" id="tabs" aria-label="Abas"></nav>
+
+      <section class="sheet" id="sheet" aria-hidden="true">
+        <div class="sheet-grip" aria-hidden="true"></div>
+        <button class="sheet-close" id="sheet-close" type="button" aria-label="Fechar">✕</button>
+        <div class="sheet-body" id="sheet-body"></div>
+      </section>
+
+      <section class="search" id="search" aria-hidden="true">
+        <div class="search-bar">
+          <input id="search-input" type="search" placeholder="Ex.: satan, ufo, bunker, dexter" autocomplete="off" enterkeyhint="search" />
+          <button class="text-btn" id="search-close" type="button">Fechar</button>
+        </div>
+        <div class="search-results" id="search-results"></div>
+      </section>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
