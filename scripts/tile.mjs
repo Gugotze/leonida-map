@@ -4,7 +4,6 @@ import { readdir, mkdir, rm, writeFile } from 'node:fs/promises';
 const SRC = process.argv[2] ?? 'raw/gtadb/maps/tiles/6/day';
 const OUT = 'public/tiles-jogo';
 const MAX_Z = 5;
-const LAZY_Z = 4;
 const [X0, Y0, X1, Y1] = [152, 150, 648, 822];
 const OCEAN = { r: 47, g: 144, b: 176 };
 
@@ -21,7 +20,7 @@ for (let z = 0; z <= MAX_Z; z++) {
     if (z >= 3 && channels.every(c => c.stdev < 2.5) && Math.abs(channels[2].mean - OCEAN.b) < 8) { skipped++; continue; }
     await mkdir(`${OUT}/${z}/${y}`, { recursive: true });
     await img.webp({ quality: 74 }).toFile(`${OUT}/${z}/${y}/${x}.webp`);
-    if (z >= LAZY_Z) lazy.push(`${z}/${y}/${x}`);
+    lazy.push(`${z}/${y}/${x}`);
     kept++;
   }
 }

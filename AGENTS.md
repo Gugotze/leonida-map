@@ -7,7 +7,7 @@ Vite + TypeScript + Leaflet (CRS.Simple) + vite-plugin-pwa. Sem backend; progres
 - `npm run build` — `tsc --noEmit` + build de produção em `dist/` (gera o service worker)
 - `npm run preview` — serve `dist/` (porta 4173)
 - `npm run data` — regenera `public/data/pins.json` a partir de `data-src/`
-- `npm run tiles` — converte o mapa do jogo do gtadb (`raw/gtadb/maps/tiles/6/day`, sparse checkout de github.com/rolux/gtadb.org, fora do git) em `public/tiles-jogo/{z}/{y}/{x}.webp`; tiles só de oceano (#2F90B0) são omitidos. O service worker só pré-carrega o app e os zooms 0–3 (instala rápido); zooms 4–5 vão pro cache `tiles-jogo` (CacheFirst) conforme vistos e são baixados em segundo plano por `warmTiles()` usando `tiles-jogo/lazy.json`. Se trocar os tiles de novo, mude a pasta e a versão em `warmTiles` pra não servir cache velho
+- `npm run tiles` — converte o mapa do jogo do gtadb (`raw/gtadb/maps/tiles/6/day`, sparse checkout de github.com/rolux/gtadb.org, fora do git) em `public/tiles-jogo/{z}/{y}/{x}.webp`; tiles só de oceano (#2F90B0) são omitidos. O service worker só pré-carrega o app (o Workbox baixa o pré-cache um arquivo por vez, ~7/s no GitHub Pages: com os tiles a instalação levava minutos e o usuário ficava na versão antiga). Os tiles vão pro cache `tiles-jogo` (CacheFirst) conforme vistos e são todos baixados em segundo plano, 6 em paralelo, por `warmTiles()` usando `tiles-jogo/lazy.json`. Se trocar os tiles de novo, mude a pasta e a versão em `warmTiles` pra não servir cache velho
 - `npm run fit` — recalcula `raw/fit.json` (encaixe do pôster nas coordenadas do jogo; só serve pra grade A–M/1–9, precisa do pôster em `raw/`)
 
 ## Dados

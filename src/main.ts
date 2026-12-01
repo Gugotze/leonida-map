@@ -554,21 +554,23 @@ document.addEventListener('keydown', e => {
 });
 
 async function warmTiles() {
-  const KEY = 'lm.tiles', VER = 'jogo-1';
+  const KEY = 'lm.tiles', VER = 'jogo-2';
   const conn = (navigator as { connection?: { saveData?: boolean } }).connection;
-  if (localStorage.getItem(KEY) === VER || conn?.saveData) return;
+  if (localStorage.getItem(KEY) === VER || conn?.saveData || !('caches' in window)) return;
   await navigator.serviceWorker?.ready;
   if (!navigator.serviceWorker?.controller) return;
-  const list: string[] = await fetch('tiles-jogo/lazy.json').then(r => r.json());
-  let i = 0, failed = 0;
-  const worker = async () => {
-    while (i < list.length) {
-      const ok = await fetch(`tiles-jogo/${list[i++]}.webp`).then(r => r.ok, () => false);
-      if (!ok) failed++;
-    }
-  };
-  await Promise.all(Array.from({ length: 4 }, worker));
-  if (!failed) localStorage.setItem(KEY, VER);
+  const cache = await caches.open('tiles-jogo');
+  const have = new Set((await cache.keys()).map(r => new URL(r.url).pathname));
+  const list = (await fetch('tiles-jogo/lazy.json').then(r => r.json()) as string[])
+    .map(t => new URL(`tiles-jogo/${t}.webp`, location.href).pathname);
+  const todo = list.filter(u => !have.has(u));
+  let i = 0;
+  const worker = async () => { while (i < todo.length) await fetch(todo[i++]).catch(() => {}); };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  for (let t = 0; t < 10; t++) {
+    if ((await cache.keys()).length >= list.length) return localStorage.setItem(KEY, VER);
+    await new Promise(r => setTimeout(r, 500));
+  }
 }
 
 fetch('data/pins.json').then(r => r.json()).then(data => {
@@ -579,6 +581,6 @@ fetch('data/pins.json').then(r => r.json()).then(data => {
   refresh();
   openFromHash();
   document.body.classList.add('is-ready');
-  setTimeout(warmTiles, 4000);
+  setTimeout(warmTiles, 1500);
 });
 renderTabs();
