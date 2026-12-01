@@ -155,8 +155,9 @@ function stampHtml(glyph: string, color: string, big = false) {
   return `<span class="mini-stamp ${big ? 'is-big' : ''}" style="--c:${color}" aria-hidden="true">${glyph}</span>`;
 }
 
-function flyAbove(x: number, y: number) {
-  const z = Math.max(map.getZoom(), 5.5);
+function flyAbove(x: number, y: number, r?: number) {
+  const { x: w, y: h } = map.getSize();
+  const z = r ? Math.min(6.5, Math.max(2.5, NATIVE_Z + Math.log2((Math.min(w, h * 0.5) * 0.4) / r))) : Math.max(map.getZoom(), 5.5);
   const shift = window.innerWidth < 900 ? map.getSize().y * 0.22 : 0;
   map.flyTo(toLatLng(x, y + shift / 2 ** (z - NATIVE_Z)), z, { duration: 0.6 });
 }
@@ -165,7 +166,7 @@ function selectPin(p: Pin, fly = true) {
   const sub = SUB_BY_ID[p.s];
   layer.selectedId = p.id;
   refresh();
-  if (fly) flyAbove(p.x, p.y);
+  if (fly) flyAbove(p.x, p.y, p.r);
   const isFound = found.has(p.id);
   const area = [p.a, `Grade ${gridRef(p.x, p.y)}`].filter(Boolean).join(' · ');
   const src = p.src
@@ -187,7 +188,8 @@ function selectPin(p: Pin, fly = true) {
       ${p.req ? `<div class="fact"><dt>Requisitos</dt><dd>${esc(p.req)}</dd></div>` : ''}
       ${p.rw ? `<div class="fact fact-reward"><dt>Recompensa</dt><dd>${esc(p.rw)}</dd></div>` : ''}
     </dl>` : ''}
-    ${p.ap ? `<p class="note">Local aproximado. Procure dentro do círculo tracejado.</p>` : ''}
+    ${p.r ? `<p class="note">Área de busca: raio de uns ${Math.round(p.r / 50) * 50} m${p.ap ? ' (posição estimada pela dica)' : ''}. O animal aparece em algum ponto dentro do círculo.</p>`
+      : p.ap ? `<p class="note">Local aproximado. Procure dentro do círculo tracejado.</p>` : ''}
     ${p.d ? `<p class="desc">${esc(p.d)}</p>` : ''}
     ${p.steps ? `<h3 class="mini-head">Passo a passo</h3><ol class="steps">${p.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}
     <h3 class="mini-head">Vídeos</h3>
@@ -196,7 +198,7 @@ function selectPin(p: Pin, fly = true) {
       <a class="video video-search" href="${esc(yt)}" target="_blank" rel="noopener"><span class="play" aria-hidden="true">⌕</span><span>${p.v ? 'Mais vídeos' : 'Buscar vídeos'} no YouTube<small>${esc(`"GTA 6 ${p.yq ?? p.n}"`)}</small></span></a>
     </div>
     <div class="actions">
-      ${sub.trackable ? `<button class="btn ${isFound ? 'is-done' : 'btn-primary'}" data-act="found" type="button">${isFound ? '✓ Feito' : 'Marcar como feito'}</button>` : ''}
+      ${sub.trackable ? `<button class="btn ${isFound ? 'is-done' : 'btn-primary'}" data-act="found" type="button">${p.s === 'lendario' ? (isFound ? '✓ Caçado' : 'Marcar como caçado') : isFound ? '✓ Feito' : 'Marcar como feito'}</button>` : ''}
       <button class="btn" data-act="next" type="button">Próximo ${esc(sub.glyph)}</button>
       <button class="btn" data-act="share" type="button">Compartilhar</button>
     </div>

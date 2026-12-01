@@ -15,7 +15,7 @@ const pins: Pin[] = secrets.map(({ ref, ...s }: any) => {
   const src = ref ? byId.get(ref) : s;
   if (!src || typeof src.x !== 'number') throw new Error(`${s.id}: sem coordenadas (ref ${ref})`);
   const area = ref ? src.area : undefined;
-  return { ...s, x: px(src.x), y: py(src.y), ...(area && !s.a ? { a: area } : {}) };
+  return { ...s, x: px(src.x), y: py(src.y), ...(s.r ? { r: px(s.r) } : {}), ...(area && !s.a ? { a: area } : {}) };
 });
 
 const regions = labels.map((l: any) => ({ n: l.name, x: px(l.x), y: py(l.y) }));

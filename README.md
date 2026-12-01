@@ -1,6 +1,6 @@
 # Leonida — mapa dos segredos de GTA VI
 
-PWA com o mapa de Leonida e os segredos de GTA VI: missões secretas, easter eggs, mistérios e eventos com horário. Cada ponto tem descrição em português, horário no jogo, requisitos, recompensa, passo a passo e vídeos.
+PWA com o mapa de Leonida e os segredos de GTA VI: missões secretas, easter eggs, mistérios, eventos com horário e animais lendários. Cada ponto tem descrição em português, horário no jogo, requisitos, recompensa, passo a passo e vídeos.
 
 **Acesse:** https://gugotze.github.io/leonida-map/
 
@@ -20,7 +20,8 @@ Progresso ("feito") e pins pessoais ficam salvos só no aparelho. Não tem conta
 
 ## Recursos
 
-- Abas: Tudo, Missões secretas, Easter eggs, Mistérios, Com horário, Eventos e Meus pins
+- Abas: Tudo, Missões secretas, Easter eggs, Mistérios, Com horário, Eventos, Animais lendários e Meus pins
+- Animais lendários com a área de busca desenhada no mapa, a dica do Bret, o rifle certo e quanto paga
 - Filtro "Que horas são no jogo?" mostra só o que dá pra fazer naquela hora
 - Painel de cada ponto: horário, requisitos, recompensa, passo a passo, vídeos do YouTube e fonte
 - Marcar como feito, ir pro próximo da mesma categoria, compartilhar link do pin

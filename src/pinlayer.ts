@@ -79,8 +79,23 @@ export class PinLayer {
     const vis: [Drawable, L.Point][] = [];
     for (const d of this.items) {
       const pt = map.latLngToContainerPoint(toLatLng(d.pin.x, d.pin.y));
-      if (pt.x < -pad || pt.y < -pad || pt.x > size.x + pad || pt.y > size.y + pad) continue;
+      const m = pad + (d.kind === 'pin' && d.pin.r ? d.pin.r * scale : 0);
+      if (pt.x < -m || pt.y < -m || pt.x > size.x + m || pt.y > size.y + m) continue;
       vis.push([d, pt]);
+    }
+    for (const [d, pt] of vis) {
+      if (d.kind !== 'pin' || !d.pin.r) continue;
+      const isSel = d.pin.id === this.selectedId;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, Math.max(12, d.pin.r * scale), 0, Math.PI * 2);
+      ctx.fillStyle = SUB_BY_ID[d.pin.s].color;
+      ctx.globalAlpha = d.found ? 0.08 : isSel ? 0.26 : 0.16;
+      ctx.fill();
+      ctx.globalAlpha = d.found ? 0.35 : 0.9;
+      ctx.lineWidth = isSel ? 3 : 2;
+      ctx.strokeStyle = SUB_BY_ID[d.pin.s].color;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
     }
     const stamp = z >= 3.25 || vis.length <= 140;
 
@@ -90,7 +105,7 @@ export class PinLayer {
       const glyph = d.kind === 'mine' ? d.pin.g : SUB_BY_ID[d.pin.s].glyph;
       const faded = d.kind === 'pin' && (d.found || !!d.dim);
 
-      if (d.kind === 'pin' && d.pin.ap && stamp) {
+      if (d.kind === 'pin' && d.pin.ap && !d.pin.r && stamp) {
         ctx.save();
         ctx.setLineDash([5, 5]);
         ctx.strokeStyle = color;
