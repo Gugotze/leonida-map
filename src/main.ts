@@ -566,7 +566,8 @@ async function warmTiles() {
     .map(t => new URL(`tiles-jogo/${t}.webp`, location.href).pathname);
   const todo = list.filter(u => !have.has(u));
   let i = 0;
-  const worker = async () => { while (i < todo.length) await fetch(todo[i++]).catch(() => {}); };
+  const get = (u: string) => fetch(u).then(r => r.ok || new Promise(ok => setTimeout(ok, 2000)).then(() => fetch(u))).catch(() => {});
+  const worker = async () => { while (i < todo.length) await get(todo[i++]); };
   await Promise.all(Array.from({ length: 6 }, worker));
   for (let t = 0; t < 10; t++) {
     if ((await cache.keys()).length >= list.length) return localStorage.setItem(KEY, VER);
