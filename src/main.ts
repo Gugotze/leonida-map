@@ -31,7 +31,7 @@ const map = L.map('map', {
   zoomControl: false,
   attributionControl: false,
 });
-L.tileLayer('tiles/{z}/{y}/{x}.webp', {
+L.tileLayer('tiles-jogo/{z}/{y}/{x}.webp', {
   tileSize: 256,
   minZoom: -2,
   minNativeZoom: 0,
@@ -553,6 +553,24 @@ document.addEventListener('keydown', e => {
   if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') { e.preventDefault(); openSearch(); }
 });
 
+async function warmTiles() {
+  const KEY = 'lm.tiles', VER = 'jogo-1';
+  const conn = (navigator as { connection?: { saveData?: boolean } }).connection;
+  if (localStorage.getItem(KEY) === VER || conn?.saveData) return;
+  await navigator.serviceWorker?.ready;
+  if (!navigator.serviceWorker?.controller) return;
+  const list: string[] = await fetch('tiles-jogo/lazy.json').then(r => r.json());
+  let i = 0, failed = 0;
+  const worker = async () => {
+    while (i < list.length) {
+      const ok = await fetch(`tiles-jogo/${list[i++]}.webp`).then(r => r.ok, () => false);
+      if (!ok) failed++;
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
+  if (!failed) localStorage.setItem(KEY, VER);
+}
+
 fetch('data/pins.json').then(r => r.json()).then(data => {
   pins = data.pins;
   regions = data.regions.sort((a: { n: string }, b: { n: string }) => a.n.localeCompare(b.n));
@@ -561,5 +579,6 @@ fetch('data/pins.json').then(r => r.json()).then(data => {
   refresh();
   openFromHash();
   document.body.classList.add('is-ready');
+  setTimeout(warmTiles, 4000);
 });
 renderTabs();

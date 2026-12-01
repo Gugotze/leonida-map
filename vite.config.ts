@@ -26,7 +26,12 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,png,webp,json}'],
-        globIgnores: ['**/*.woff'],
+        globIgnores: ['**/*.woff', 'tiles-jogo/4/**', 'tiles-jogo/5/**'],
+        runtimeCaching: [{
+          urlPattern: /\/tiles-jogo\/[45]\/\d+\/\d+\.webp$/,
+          handler: 'CacheFirst',
+          options: { cacheName: 'tiles-jogo', cacheableResponse: { statuses: [200] } },
+        }],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         cleanupOutdatedCaches: true,
       },

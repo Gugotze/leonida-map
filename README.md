@@ -49,7 +49,7 @@ Stack: Vite, TypeScript, Leaflet (`CRS.Simple`) e vite-plugin-pwa. Os pins são 
 | `data-src/locations.json`, `places.json` | Coordenadas do Open GTA 6 Map, usadas via `ref` |
 | `data-src/poster-fit.json` | Encaixe do pôster oficial nas coordenadas do jogo (usado só pra grade A–M / 1–9) |
 | `public/data/pins.json` | Gerado por `npm run data` (não editar à mão) |
-| `public/tiles/` | Mapa do jogo (GTADB.ORG) em tiles WebP (zoom 0–5, 1 px = 1 m no zoom 5) |
+| `public/tiles-jogo/` | Mapa do jogo (GTADB.ORG) em tiles WebP (zoom 0–5, 1 px = 1 m no zoom 5) |
 
 Pra adicionar ou corrigir um segredo, edite `data-src/secrets.json` e rode `npm run data`. Os campos estão descritos no [AGENTS.md](AGENTS.md).
 
