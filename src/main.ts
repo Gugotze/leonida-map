@@ -557,8 +557,9 @@ async function warmTiles() {
   const KEY = 'lm.tiles', VER = 'jogo-2';
   const conn = (navigator as { connection?: { saveData?: boolean } }).connection;
   if (localStorage.getItem(KEY) === VER || conn?.saveData || !('caches' in window)) return;
-  await navigator.serviceWorker?.ready;
-  if (!navigator.serviceWorker?.controller) return;
+  const sw = navigator.serviceWorker;
+  if (!sw) return;
+  if (!sw.controller) await new Promise(r => sw.addEventListener('controllerchange', r, { once: true }));
   const cache = await caches.open('tiles-jogo');
   const have = new Set((await cache.keys()).map(r => new URL(r.url).pathname));
   const list = (await fetch('tiles-jogo/lazy.json').then(r => r.json()) as string[])
