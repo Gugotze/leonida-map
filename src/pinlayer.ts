@@ -82,7 +82,7 @@ export class PinLayer {
       if (pt.x < -pad || pt.y < -pad || pt.x > size.x + pad || pt.y > size.y + pad) continue;
       vis.push([d, pt]);
     }
-    const stamp = z >= 2.25 || vis.length <= 140;
+    const stamp = z >= 3.25 || vis.length <= 140;
 
     for (const [d, pt] of vis) {
       const isSel = d.pin.id === this.selectedId;
@@ -97,7 +97,7 @@ export class PinLayer {
         ctx.globalAlpha = 0.7;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, Math.max(26, 160 * scale), 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, Math.max(26, 430 * scale), 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -105,10 +105,10 @@ export class PinLayer {
       ctx.globalAlpha = faded ? 0.38 : 1;
       let r: number;
       if (stamp || d.kind === 'mine' || isSel) {
-        r = isSel ? 17 : z < 3 ? 9.5 : z < 4 ? 11.5 : 13;
+        r = isSel ? 17 : z < 4 ? 9.5 : z < 5 ? 11.5 : 13;
         this.drawStamp(pt.x, pt.y, r, color, glyph, d.kind === 'mine');
       } else {
-        r = z >= 1.75 ? 4.5 : 3.6;
+        r = z >= 2.75 ? 4.5 : 3.6;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
         ctx.fillStyle = color;

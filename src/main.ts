@@ -9,26 +9,20 @@ import { registerSW } from 'virtual:pwa-register';
 import { TABS, SUBS, SUB_BY_ID, inWindow, type Pin, type Sub } from './taxonomy';
 import { prefs, found, mine, savePrefs, saveMine, toggleFound, type ActiveTab, type MyPin } from './store';
 import { PinLayer, toLatLng, fromLatLng, NATIVE_Z, type Drawable } from './pinlayer';
+import { W, H, X0, Y0, gridRef } from './coords';
 
 registerSW({ immediate: true });
 
-const W = 5775, H = 7900;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-function gridRef(x: number, y: number) {
-  const col = Math.min(9, Math.max(1, Math.floor((x - 194.3) / 598.7) + 1));
-  const row = 'ABCDEFGHIJKLM'[Math.min(12, Math.max(0, Math.floor((y - 134.4) / 587.6)))];
-  return `${row}${col}`;
-}
-
 /* ---------- Map ---------- */
-const bounds = L.latLngBounds(toLatLng(0, H), toLatLng(W, 0));
+const bounds = L.latLngBounds(toLatLng(X0, H), toLatLng(W, Y0));
 const map = L.map('map', {
   crs: L.CRS.Simple,
-  minZoom: 1,
-  maxZoom: 7.5,
+  minZoom: -1,
+  maxZoom: 7,
   zoomSnap: 0.25,
   zoomDelta: 0.5,
   wheelPxPerZoomLevel: 90,
@@ -39,19 +33,21 @@ const map = L.map('map', {
 });
 L.tileLayer('tiles/{z}/{y}/{x}.webp', {
   tileSize: 256,
-  minZoom: 0,
+  minZoom: -2,
+  minNativeZoom: 0,
   maxNativeZoom: NATIVE_Z,
-  maxZoom: 7.5,
+  maxZoom: 7,
   noWrap: true,
   bounds,
   keepBuffer: 4,
+  errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',
 }).addTo(map);
 L.control.attribution({ position: 'bottomleft', prefix: false })
-  .addAttribution('Mapa © Rockstar Games · Dados: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (CC BY 4.0)')
+  .addAttribution('Mapa do jogo: <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB.ORG</a> · Dados: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (CC BY 4.0)')
   .addTo(map);
 function fitAll() {
   map.fitBounds(bounds.pad(-0.08));
-  map.setMinZoom(Math.max(0.5, map.getBoundsZoom(bounds, false) - 0.25));
+  map.setMinZoom(Math.max(-1, map.getBoundsZoom(bounds, false) - 0.25));
 }
 fitAll();
 
@@ -160,7 +156,7 @@ function stampHtml(glyph: string, color: string, big = false) {
 }
 
 function flyAbove(x: number, y: number) {
-  const z = Math.max(map.getZoom(), 4.5);
+  const z = Math.max(map.getZoom(), 5.5);
   const shift = window.innerWidth < 900 ? map.getSize().y * 0.22 : 0;
   map.flyTo(toLatLng(x, y + shift / 2 ** (z - NATIVE_Z)), z, { duration: 0.6 });
 }
@@ -374,7 +370,7 @@ function editMine(m: MyPin, isNew = false) {
 
 function createMineAt(ll: L.LatLng) {
   const { x, y } = fromLatLng(ll);
-  if (x < 0 || y < 0 || x > W || y > H) return;
+  if (x < X0 || y < Y0 || x > W || y > H) return;
   if (navigator.vibrate) navigator.vibrate(20);
   editMine({ id: `meu-${Date.now().toString(36)}`, n: 'Meu pin', d: '', g: '📍', x, y }, true);
 }
@@ -467,7 +463,7 @@ $('search-results').addEventListener('click', e => {
   } else if (el.dataset.region) {
     const r = regions[Number(el.dataset.region)];
     closeSheet();
-    map.flyTo(toLatLng(r.x, r.y), 4, { duration: 0.8 });
+    map.flyTo(toLatLng(r.x, r.y), 5, { duration: 0.8 });
   } else if (el.dataset.only) {
     const s = SUB_BY_ID[el.dataset.only];
     prefs.tab = s.tab;
@@ -494,14 +490,14 @@ $('open-about').addEventListener('click', () => openSheet('about', `
     <li>Toque num pin pra ver horário, requisitos, recompensa, passo a passo e vídeos.</li>
     <li>O reloginho no pin indica que tem horário específico.</li>
     <li>Toque e segure no mapa pra criar um pin seu.</li>
-    <li>A grade (ex.: G7) é a mesma do mapa oficial impresso.</li>
+    <li>A grade (ex.: G7) é a mesma do mapa oficial impresso da Rockstar.</li>
     <li><strong>Instalar no iPhone:</strong> no Safari, Compartilhar → <em>Adicionar à Tela de Início</em>.</li>
     <li><strong>Instalar no Android:</strong> no Chrome, toque em <em>Instalar app</em> (botão no mapa) ou ⋮ → <em>Instalar app</em> / <em>Adicionar à tela inicial</em>.</li>
     <li>Depois da primeira abertura, o mapa funciona offline (os vídeos precisam de internet).</li>
   </ul>
   <p class="meta">Seu progresso e seus pins ficam só neste aparelho. O jogo é novo: horários e códigos vêm de guias da comunidade e podem mudar.</p>
   <h3 class="mini-head">Créditos</h3>
-  <p class="source">Mapa base: pôster oficial de Leonida © Rockstar Games. Coordenadas: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira e colaboradores), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, convertidas pro pôster. Textos, horários e passos foram reescritos em português a partir de guias públicos citados em cada pin.</p>
+  <p class="source">Mapa base: mapa do jogo (captura do mapa de pausa) por <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener">GTADB.ORG</a> e colaboradores, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, convertido pra WebP e recortado; arte original © Rockstar Games. Coordenadas: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira e colaboradores), CC BY 4.0, no mesmo sistema de coordenadas do jogo. Textos, horários e passos foram reescritos em português a partir de guias públicos citados em cada pin.</p>
   <p class="source">Projeto de fã, sem vínculo com a Rockstar Games ou a Take-Two Interactive.</p>
   <div class="actions"><button class="btn btn-danger" data-act="reset" type="button">Apagar meu progresso</button></div>
 `));

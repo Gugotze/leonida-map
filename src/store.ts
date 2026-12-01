@@ -1,4 +1,5 @@
 import { SUBS, type TabId } from './taxonomy';
+import { posterToGame } from './coords';
 
 export interface MyPin {
   id: string;
@@ -11,7 +12,7 @@ export interface MyPin {
 
 export type ActiveTab = TabId | 'tudo' | 'horario' | 'meus';
 
-const KEY = { found: 'lm.found', mine: 'lm.mine', prefs: 'lm.prefs2' };
+const KEY = { found: 'lm.found', mine: 'lm.mine', prefs: 'lm.prefs2', coords: 'lm.coords' };
 
 const load = <T>(k: string, fallback: T): T => {
   try {
@@ -41,6 +42,13 @@ const stored = load<Partial<Prefs>>(KEY.prefs, {});
 export const prefs: Prefs = { ...defaults, ...stored, subs: { ...defaults.subs, ...stored.subs } };
 export const found = new Set<string>(load<string[]>(KEY.found, []));
 export const mine: MyPin[] = load<MyPin[]>(KEY.mine, []);
+
+if (localStorage.getItem(KEY.coords) !== 'jogo') {
+  for (const m of mine) Object.assign(m, posterToGame(m.x, m.y));
+  if (mine.length) localStorage.setItem(KEY.mine + '.poster', JSON.stringify(load(KEY.mine, [])));
+  localStorage.setItem(KEY.mine, JSON.stringify(mine));
+  localStorage.setItem(KEY.coords, 'jogo');
+}
 
 export const savePrefs = () => save(KEY.prefs, prefs);
 export const saveMine = () => save(KEY.mine, mine);

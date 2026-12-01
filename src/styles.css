@@ -1,5 +1,6 @@
 :root {
   --lagoon: #0b2430;
+  --ocean: #2f90b0;
   --mangrove: #12343f;
   --mangrove-2: #1a4552;
   --coral: #ff6a4d;
@@ -32,8 +33,8 @@ a { color: var(--gold); }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 #app { position: fixed; inset: 0; }
-#map { position: absolute; inset: 0; background: var(--lagoon); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.leaflet-container { background: var(--lagoon); font-family: var(--body); }
+#map { position: absolute; inset: 0; background: var(--ocean); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.leaflet-container { background: var(--ocean); font-family: var(--body); }
 .pin-canvas { position: absolute; inset: 0 auto auto 0; z-index: 450; pointer-events: none; transition: opacity 0.12s; }
 .pin-canvas.is-zooming { opacity: 0; }
 .leaflet-bottom.leaflet-left { bottom: calc(var(--tabs-h) + var(--safe-b) + 4px); }

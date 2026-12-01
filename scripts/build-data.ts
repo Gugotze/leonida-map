@@ -2,12 +2,12 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { SUB_BY_ID, type Pin } from '../src/taxonomy.ts';
 
 const read = async (f: string) => JSON.parse(await readFile(`data-src/${f}`, 'utf8'));
-const [locations, places, labels, secrets, fit] = await Promise.all(
-  ['locations.json', 'places.json', 'labels.json', 'secrets.json', 'poster-fit.json'].map(read),
+const [locations, places, labels, secrets] = await Promise.all(
+  ['locations.json', 'places.json', 'labels.json', 'secrets.json'].map(read),
 );
 
-const px = (u: number) => Math.round((fit.sx * u + fit.tx) * 10) / 10;
-const py = (v: number) => Math.round((fit.sy * v + fit.ty) * 10) / 10;
+const px = (u: number) => Math.round(u * 32 * 10) / 10;
+const py = px;
 const byId = new Map<string, any>([...locations, ...places].map((l: any) => [l.id, l]));
 
 const pins: Pin[] = secrets.map(({ ref, ...s }: any) => {
